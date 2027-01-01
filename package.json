@@ -10,21 +10,21 @@
     "museum:version": "node scripts/version_assets.mjs"
   },
   "dependencies": {
-    "@react-three/drei": "^10.7.7",
-    "@react-three/fiber": "^9.6.1",
-    "@react-three/postprocessing": "^3.0.4",
-    "@sparkjsdev/spark": "^2.1.0",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
+    "@sparkjsdev/spark": "^2.5.0",
     "framer-motion": "^12.15.0",
     "howler": "^2.2.4",
     "n8ao": "^1.10.1",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "three": "^0.184.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0"
   },
   "devDependencies": {
-    "@types/three": "^0.185.3",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^4.5.2",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vite": "^6.4.6"
   }
 }
