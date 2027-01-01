@@ -1,0 +1,19 @@
+version: 2
+updates:
+  # The cooldown skips brand new releases, since hijacked packages are usually
+  # caught within days. Security fixes ignore it and arrive immediately.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

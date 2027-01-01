@@ -6,10 +6,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+# Nothing by default. The build job runs third party npm code, so it must never
+# hold the token that can publish the site. Only the deploy job gets that.
+permissions: {}
 
 # Let only one deploy run at a time.
 concurrency:
@@ -19,13 +18,22 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # Pinned to commit SHAs because a tag can be moved to malicious code.
+      # Dependabot keeps these current.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      # Install scripts are how npm worms execute. This build needs none of them.
+      - run: npm ci --ignore-scripts
+      - run: npm audit signatures
       # Custom domain (public/CNAME present) → serve at root '/'.
       # Otherwise it's the project page → serve under '/museum-portfolio/'.
       - name: Choose base path
@@ -33,19 +41,20 @@ jobs:
           if [ -f public/CNAME ]; then echo "VITE_BASE=/" >> "$GITHUB_ENV"; else echo "VITE_BASE=/museum-portfolio/" >> "$GITHUB_ENV"; fi
       - name: Build
         run: npm run build
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
